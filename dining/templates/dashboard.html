@@ -4,23 +4,23 @@
 {% block content %}
 <section class="hero">
   <h1>Dining Insights</h1>
-  <p>The numbers behind the caf. Where to get the most protein for your money, which stations are the heaviest, and how many options there are for every diet.</p>
+  <p>The numbers behind the caf. Where to find the leanest protein, which stations are the heaviest, and how many options there are for every diet.</p>
 </section>
 
 <div class="kpi-row" id="kpis">
   <div class="stat"><div class="label">Foods in database</div><div class="value" data-kpi="total_items">–</div></div>
   <div class="stat highlight"><div class="label" data-kpi-label="available">Available now</div><div class="value" data-kpi="available_now">–</div></div>
   <div class="stat"><div class="label">Vegan options now</div><div class="value" data-kpi="vegan_now">–</div></div>
-  <div class="stat"><div class="label">Average price</div><div class="value" data-kpi="avg_price">–</div></div>
+  <div class="stat"><div class="label">Price per meal</div><div class="value" data-kpi="meal_price">–</div></div>
   <div class="stat"><div class="label">Avg entree calories</div><div class="value" data-kpi="avg_entree_calories">–</div></div>
 </div>
 
 <div class="chart-grid">
   <section class="card chart-card">
-    <h3>Best protein for your money</h3>
-    <p class="sub">Grams of protein per dollar, top 10</p>
-    <div class="chart-box"><canvas id="chart-ppd" role="img" aria-label="Top 10 foods by protein per dollar"></canvas></div>
-    <details class="small"><summary>Show data</summary><div data-table="ppd"></div></details>
+    <h3>Leanest protein</h3>
+    <p class="sub">Grams of protein per 100 calories, top 10. Good for gym goals.</p>
+    <div class="chart-box"><canvas id="chart-lean" role="img" aria-label="Top 10 foods by protein per 100 calories"></canvas></div>
+    <details class="small"><summary>Show data</summary><div data-table="lean"></div></details>
   </section>
 
   <section class="card chart-card">
@@ -38,10 +38,10 @@
   </section>
 
   <section class="card chart-card">
-    <h3>Average price by category</h3>
-    <p class="sub">A la carte / guest prices</p>
-    <div class="chart-box"><canvas id="chart-price" role="img" aria-label="Average price by category"></canvas></div>
-    <details class="small"><summary>Show data</summary><div data-table="price"></div></details>
+    <h3>Average sugar by category</h3>
+    <p class="sub">Grams of sugar per serving (sweet tea is doing a lot here)</p>
+    <div class="chart-box"><canvas id="chart-sugar" role="img" aria-label="Average sugar by category"></canvas></div>
+    <details class="small"><summary>Show data</summary><div data-table="sugar"></div></details>
   </section>
 
   <section class="card chart-card">
@@ -52,9 +52,9 @@
   </section>
 
   <section class="card chart-card">
-    <h3>Price vs. protein</h3>
-    <p class="sub">Entrees and breakfast items. Up and to the left = best deal. Hover a dot to see the food.</p>
-    <div class="chart-box"><canvas id="chart-scatter" role="img" aria-label="Scatter plot of price versus protein"></canvas></div>
+    <h3>Calories vs. protein</h3>
+    <p class="sub">Entrees and breakfast items. Up and to the left = lots of protein for fewer calories. Hover a dot to see the food.</p>
+    <div class="chart-box"><canvas id="chart-scatter" role="img" aria-label="Scatter plot of calories versus protein"></canvas></div>
     <details class="small"><summary>Show data</summary><div data-table="scatter"></div></details>
   </section>
 </div>

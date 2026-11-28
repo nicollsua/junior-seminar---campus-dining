@@ -39,7 +39,7 @@
       <div class="quick-add-item">
         <div>
           <span>${f.emoji} ${escapeHtml(f.name)}</span>
-          <div class="small muted">${f.calories} cal · ${f.protein_g}g protein · ${money(f.price)}</div>
+          <div class="small muted">${f.calories} cal · ${f.protein_g}g protein · ${escapeHtml(f.station)}</div>
         </div>
         <button type="button" class="btn btn-primary btn-sm" data-add="${f.id}" aria-label="Add ${escapeHtml(f.name)}">+ Add</button>
       </div>`).join("") : `<p class="muted small">No foods found.</p>`;
@@ -83,7 +83,7 @@
         <div class="emoji" aria-hidden="true">${item.emoji}</div>
         <div>
           <h4>${escapeHtml(item.name)}</h4>
-          <p>${item.calories} cal · ${item.protein_g}g P · ${item.carbs_g}g C · ${item.fat_g}g F · ${money(item.price)} each</p>
+          <p>${item.calories} cal · ${item.protein_g}g P · ${item.carbs_g}g C · ${item.fat_g}g F${item.qty > 1 ? " (each)" : ""}</p>
         </div>
         <div class="qty">
           <button type="button" data-qty="${item.id}" data-delta="-1" aria-label="One less ${escapeHtml(item.name)}">−</button>
@@ -104,11 +104,10 @@
   function renderTotals(data) {
     const t = data.totals;
     document.querySelector('[data-total="calories"]').textContent = Math.round(t.calories);
-    document.querySelector('[data-total="cost"]').textContent = money(data.cost);
     document.querySelector('[data-total="protein_g"]').textContent = t.protein_g;
     document.querySelector('[data-total="carbs_g"]').textContent = t.carbs_g;
     document.querySelector('[data-total="fat_g"]').textContent = t.fat_g;
-    document.querySelector('[data-total="protein_per_dollar"]').textContent = data.protein_per_dollar;
+    document.querySelector('[data-total="protein_per_100_cal"]').textContent = data.protein_per_100_cal;
 
     // donut
     const empty = !data.items.length || t.calories === 0;

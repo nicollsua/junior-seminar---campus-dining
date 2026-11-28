@@ -7,9 +7,10 @@
     <div>
       <span class="pill pill-gold"><span class="live-dot"></span> Available Now</span>
       <h1 style="margin-top:10px">What's in the caf?</h1>
-      <p>Check the menu, macros, and prices <em>before</em> you walk over. Updated by student workers every shift.</p>
+      <p>Check the menu and macros <em>before</em> you walk over. Updated by student workers every shift.</p>
       <p class="meta-line" style="color:#dbe6f5">
         <span class="pill {{ 'pill-open' if status.is_open else 'pill-closed' }}" id="status-pill">{{ status.message }}</span>
+        <span class="pill pill-gold">💳 ${{ '%.0f'|format(meal_price) }} per meal</span>
       </p>
     </div>
     <div class="period-tabs" role="tablist" aria-label="Meal period">
@@ -52,7 +53,8 @@
       </tbody>
     </table>
   </div>
-  <p class="muted small" style="margin-bottom:0">All times are Central (Nashville) time.</p>
+  <p class="muted small" style="margin-bottom:0">All times are Central (Nashville) time. Every meal is one flat price:
+    use a meal swipe or dining points, or pay ${{ '%.0f'|format(meal_price) }} at the door. Get whatever you want, the price doesn't change.</p>
 </section>
 {% endblock %}
 

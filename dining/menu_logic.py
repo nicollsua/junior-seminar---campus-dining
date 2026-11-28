@@ -12,19 +12,16 @@ from .db import get_db, now_str
 
 MEAL_PERIODS = ("breakfast", "lunch", "dinner")
 
-# Placeholder hours (Mon-Fri vs weekends). Easy to change if the real hours are different.
+# Fisk caf hours
 HOURS = {
-    "weekday": {
-        "breakfast": (time(7, 0), time(10, 0)),
-        "lunch": (time(11, 0), time(14, 0)),
-        "dinner": (time(16, 30), time(19, 30)),
-    },
-    "weekend": {
-        "breakfast": (time(9, 0), time(11, 0)),
-        "lunch": (time(11, 30), time(14, 0)),
-        "dinner": (time(16, 30), time(19, 0)),
-    },
+    "breakfast": (time(7, 0), time(10, 0)),   # 7am - 10am
+    "lunch": (time(11, 0), time(14, 0)),      # 11am - 2pm
+    "dinner": (time(16, 0), time(19, 0)),     # 4pm - 7pm
 }
+
+# At Fisk you don't pay per item. If you don't have a meal swipe or dining points,
+# it's one flat price per meal no matter what (or how much) you get.
+MEAL_PRICE = 15.00
 
 DIETS = {
     "vegan": "is_vegan",
@@ -56,8 +53,8 @@ SORTS = {
     "protein": "protein_g DESC",
     "calories_low": "calories ASC",
     "calories_high": "calories DESC",
-    "price_low": "price ASC",
-    "protein_per_dollar": "(protein_g / CASE WHEN price > 0 THEN price ELSE 1 END) DESC",
+    # protein per 100 calories = "lean" protein, good for fitness goals
+    "protein_per_cal": "(protein_g * 100.0 / CASE WHEN calories > 0 THEN calories ELSE 1 END) DESC",
 }
 
 
@@ -68,10 +65,6 @@ def nashville_now():
 
 def today_str():
     return nashville_now().date().isoformat()
-
-
-def hours_for(d):
-    return HOURS["weekend" if d.weekday() >= 5 else "weekday"]
 
 
 def fmt_time(t):
@@ -85,7 +78,7 @@ def current_period(now=None):
       {"period": "lunch", "is_open": True, "label": "Lunch", "message": "Open until 2:00 PM"}
     """
     now = now or nashville_now()
-    hours = hours_for(now.date())
+    hours = HOURS
     t = now.time()
 
     for period in MEAL_PERIODS:
@@ -107,11 +100,10 @@ def current_period(now=None):
             "message": f"Closed for the night (dinner ended at {fmt_time(dinner_end)}). See you tomorrow!"}
 
 
-def hours_table(d=None):
-    d = d or nashville_now().date()
+def hours_table():
     return [
         {"period": p, "label": p.title(), "start": fmt_time(s), "end": fmt_time(e)}
-        for p, (s, e) in hours_for(d).items()
+        for p, (s, e) in HOURS.items()
     ]
 
 
@@ -235,10 +227,12 @@ def last_update(menu_date):
 
 # ---------------------------------------------------------------- meal builder math
 def meal_totals(items, goal="standard"):
-    """items = list of {"id": food_id, "qty": n}. Returns totals, cost, %DV, and macro split."""
+    """items = list of {"id": food_id, "qty": n}. Returns totals, %DV, and macro split.
+
+    No cost math here: the meal is a flat MEAL_PRICE no matter what's on the plate.
+    """
     goal_info = GOALS.get(goal, GOALS["standard"])
     totals = {n: 0.0 for n in NUTRIENTS}
-    cost = 0.0
     lines = []
 
     for item in items:
@@ -254,9 +248,8 @@ def meal_totals(items, goal="standard"):
             continue
         for n in NUTRIENTS:
             totals[n] += food[n] * qty
-        cost += food["price"] * qty
         lines.append({"id": food["id"], "name": food["name"], "emoji": food["emoji"], "qty": qty,
-                      "price": food["price"], "calories": food["calories"], "protein_g": food["protein_g"],
+                      "calories": food["calories"], "protein_g": food["protein_g"],
                       "carbs_g": food["carbs_g"], "fat_g": food["fat_g"]})
 
     totals = {k: round(v, 1) for k, v in totals.items()}
@@ -270,12 +263,12 @@ def meal_totals(items, goal="standard"):
     return {
         "items": lines,
         "totals": totals,
-        "cost": round(cost, 2),
+        "meal_price": MEAL_PRICE,
         "goal": goal if goal in GOALS else "standard",
         "goal_values": goal_info,
         "percent_dv": percent_dv,
         "macro_split": macro_split,
-        "protein_per_dollar": round(totals["protein_g"] / cost, 1) if cost else 0,
+        "protein_per_100_cal": round(100 * totals["protein_g"] / totals["calories"], 1) if totals["calories"] else 0,
     }
 
 
@@ -310,10 +303,11 @@ def stats():
 
     categories = {}
     for f in foods:
-        categories.setdefault(f["category"], []).append(f["price"])
+        categories.setdefault(f["category"], []).append(f["sugar_g"])
 
-    paid_protein = [f for f in foods if f["price"] > 0 and f["protein_g"] > 0]
-    top_ppd = sorted(paid_protein, key=lambda f: f["protein_g"] / f["price"], reverse=True)[:10]
+    # "lean protein": most protein for the calories (skip tiny stuff like water)
+    real_food = [f for f in foods if f["calories"] >= 50]
+    top_lean = sorted(real_food, key=lambda f: f["protein_g"] / f["calories"], reverse=True)[:10]
 
     ran_out = db.execute(
         """SELECT f.name, COUNT(*) AS times FROM menu_entries m JOIN food_items f ON f.id = m.food_id
@@ -327,22 +321,22 @@ def stats():
             "available_now": len(available_now),
             "period": status["label"],
             "vegan_now": sum(1 for f in available_now if f["is_vegan"]),
-            "avg_price": avg(f["price"] for f in foods),
+            "meal_price": MEAL_PRICE,
             "avg_entree_calories": round(avg(f["calories"] for f in foods if f["category"] == "Entree")),
         },
-        "top_protein_per_dollar": [
-            {"name": f["name"], "value": round(f["protein_g"] / f["price"], 1),
-             "protein_g": f["protein_g"], "price": f["price"]} for f in top_ppd],
+        "top_lean_protein": [
+            {"name": f["name"], "value": round(100 * f["protein_g"] / f["calories"], 1),
+             "protein_g": f["protein_g"], "calories": f["calories"]} for f in top_lean],
         "avg_calories_by_station": [
             {"label": s, "value": round(avg(f["calories"] for f in by_station[s]))} for s in station_names],
-        "avg_price_by_category": [
-            {"label": c, "value": round(sum(v) / len(v), 2)} for c, v in sorted(categories.items())],
+        "avg_sugar_by_category": [
+            {"label": c, "value": round(sum(v) / len(v), 1)} for c, v in sorted(categories.items())],
         "macro_by_station": macro_by_station,
         # a list (not a dict) because Flask sorts dict keys and I want this order
         "diet_counts": [{"label": label, "value": sum(1 for f in foods if f[DIETS[key]])}
                         for key, label in DIET_LABELS.items()],
-        "price_vs_protein": [
-            {"name": f["name"], "x": f["price"], "y": f["protein_g"], "calories": f["calories"]}
+        "calories_vs_protein": [
+            {"name": f["name"], "x": f["calories"], "y": f["protein_g"]}
             for f in foods if f["category"] in ("Entree", "Breakfast")],
         "most_ran_out": [dict(r) for r in ran_out],
     }

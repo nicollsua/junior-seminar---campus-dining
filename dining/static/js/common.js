@@ -10,10 +10,6 @@ function escapeHtml(value) {
   ));
 }
 
-function money(n) {
-  return "$" + Number(n || 0).toFixed(2);
-}
-
 async function getJSON(url, options) {
   const res = await fetch(url, options);
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
@@ -90,7 +86,7 @@ function foodCard(food) {
     <article class="food-card ${soldOut ? "sold-out" : ""}" data-id="${food.id}">
       <div class="food-thumb">
         <span class="station-tag">${escapeHtml(food.station)}</span>
-        <span class="price-tag">${money(food.price)}</span>
+        <span class="cal-tag">${food.calories} cal</span>
         <span aria-hidden="true">${food.emoji}</span>
       </div>
       <div class="food-body">
@@ -209,7 +205,7 @@ async function openFoodModal(id) {
       <div class="modal-head">
         <div>
           <h2 id="modal-title">${f.emoji} ${escapeHtml(f.name)}</h2>
-          <p>${escapeHtml(f.station)} · ${escapeHtml(f.serving_size)} · ${money(f.price)}</p>
+          <p>${escapeHtml(f.station)} · ${escapeHtml(f.serving_size)} · ${f.calories} cal</p>
         </div>
         <button class="modal-close" type="button" aria-label="Close">✕</button>
       </div>
@@ -226,7 +222,7 @@ async function openFoodModal(id) {
           <div class="tags">${tagsHtml(f) || '<span class="muted small">No dietary tags</span>'}</div>
           <h3 style="margin-top:14px">Contains</h3>
           <p class="small" style="margin:0">${f.allergens.length ? f.allergens.map(escapeHtml).join(", ") : "No major allergens listed"}</p>
-          <p class="small muted" style="margin-top:12px">${(f.protein_g / f.price).toFixed(1)}g of protein per dollar</p>
+          <p class="small muted" style="margin-top:12px">${f.calories ? ((100 * f.protein_g) / f.calories).toFixed(1) : 0}g of protein per 100 calories</p>
         </div>
       </div>
       <div class="modal-foot">

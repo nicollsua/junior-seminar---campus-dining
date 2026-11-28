@@ -5,6 +5,7 @@ actually practice writing the queries.
 """
 import os
 import sqlite3
+from contextlib import closing
 from datetime import datetime
 
 import click
@@ -12,6 +13,8 @@ from flask import current_app, g
 from werkzeug.security import generate_password_hash
 
 from . import seed_data
+
+SCHEMA_VERSION = 2  # must match "PRAGMA user_version" in schema.sql
 
 
 def get_db():
@@ -47,9 +50,9 @@ def seed_db(db):
     db.executemany(
         """INSERT INTO food_items (
                name, description, emoji, station, category, serving_size,
-               calories, protein_g, carbs_g, fat_g, sugar_g, fiber_g, sodium_mg, price,
+               calories, protein_g, carbs_g, fat_g, sugar_g, fiber_g, sodium_mg,
                is_vegan, is_vegetarian, is_gluten_free, is_halal, allergens)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         seed_data.FOODS,
     )
     password = os.environ.get("STAFF_PASSWORD", seed_data.DEFAULT_PASSWORD)
@@ -79,7 +82,15 @@ def init_app(app):
     app.teardown_appcontext(close_db)
     app.cli.add_command(init_db_command)
 
-    # first run: build the database automatically so `python run.py` just works
-    if not os.path.exists(app.config["DATABASE"]):
+    # first run: build the database automatically so `python run.py` just works.
+    # also rebuild it if it was made by an older version of the app (different tables)
+    path = app.config["DATABASE"]
+    needs_build = not os.path.exists(path)
+    if not needs_build:
+        with closing(sqlite3.connect(path)) as conn:
+            needs_build = conn.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION
+        if needs_build:
+            print(" * Database is from an older version of the app, rebuilding it with the starter data...")
+    if needs_build:
         with app.app_context():
             init_db()

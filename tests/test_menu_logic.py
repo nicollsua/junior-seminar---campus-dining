@@ -95,25 +95,40 @@ def test_ensure_menu_only_runs_once(app):
         assert ml.ensure_menu("2026-12-03") is False
 
 
-def test_current_period_weekday():
-    # Monday Dec 7 2026
-    lunch = ml.current_period(datetime(2026, 12, 7, 12, 15, tzinfo=CST))
-    assert lunch["period"] == "lunch" and lunch["is_open"]
+def at(hour, minute=0):
+    """A time on Monday Dec 7 2026 in Nashville."""
+    return datetime(2026, 12, 7, hour, minute, tzinfo=CST)
 
-    between = ml.current_period(datetime(2026, 12, 7, 15, 0, tzinfo=CST))
-    assert between["period"] == "dinner" and not between["is_open"]
 
-    early = ml.current_period(datetime(2026, 12, 7, 5, 0, tzinfo=CST))
+def test_current_period_during_meals():
+    # breakfast 7-10am, lunch 11am-2pm, dinner 4-7pm
+    assert ml.current_period(at(7, 0))["period"] == "breakfast"
+    assert ml.current_period(at(9, 59))["period"] == "breakfast"
+    assert ml.current_period(at(12, 15))["period"] == "lunch"
+    assert ml.current_period(at(16, 0))["period"] == "dinner"
+    for t in (at(7, 0), at(12, 15), at(16, 0), at(18, 59)):
+        assert ml.current_period(t)["is_open"]
+
+
+def test_current_period_between_meals():
+    early = ml.current_period(at(5, 0))
     assert early["period"] == "breakfast" and not early["is_open"]
+    assert "7:00 AM" in early["message"]
 
-    late = ml.current_period(datetime(2026, 12, 7, 22, 0, tzinfo=CST))
+    gap = ml.current_period(at(10, 30))  # between breakfast and lunch
+    assert gap["period"] == "lunch" and not gap["is_open"]
+
+    afternoon = ml.current_period(at(15, 0))
+    assert afternoon["period"] == "dinner" and not afternoon["is_open"]
+    assert "4:00 PM" in afternoon["message"]
+
+    late = ml.current_period(at(19, 0))  # dinner ends at 7
     assert late["period"] == "dinner" and not late["is_open"]
 
 
-def test_current_period_weekend_brunch_hours():
-    # Saturday Dec 5 2026 at 8am: weekday breakfast would be open, weekend isn't yet
-    sat = ml.current_period(datetime(2026, 12, 5, 8, 0, tzinfo=CST))
-    assert sat["period"] == "breakfast" and not sat["is_open"]
+def test_same_hours_on_weekends():
+    saturday_lunch = datetime(2026, 12, 5, 12, 0, tzinfo=CST)
+    assert ml.current_period(saturday_lunch)["is_open"]
 
 
 def test_meal_totals_rice_salmon_salad(app):
@@ -127,7 +142,7 @@ def test_meal_totals_rice_salmon_salad(app):
         ])
         assert result["totals"]["calories"] == 205 + 290 + 70
         assert result["totals"]["carbs_g"] == 45 + 0 + 12
-        assert result["cost"] == round(1.75 + 8.50 + 3.50, 2)
+        assert result["meal_price"] == ml.MEAL_PRICE  # flat price no matter what you pick
         assert sum(result["macro_split"].values()) in (99, 100, 101)  # rounding
 
 
@@ -147,7 +162,7 @@ def test_meal_totals_quantity_and_bad_input(app):
 def test_meal_totals_empty(app):
     with app.app_context():
         result = ml.meal_totals([])
-        assert result["cost"] == 0 and result["totals"]["calories"] == 0
+        assert result["totals"]["calories"] == 0 and result["protein_per_100_cal"] == 0
         assert result["macro_split"] == {"protein": 0, "carbs": 0, "fat": 0}
 
 

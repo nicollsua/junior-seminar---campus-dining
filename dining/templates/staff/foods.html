@@ -15,7 +15,7 @@
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>Food</th><th>Station</th><th>Cal</th><th>P / C / F</th><th>Price</th><th>Tags</th><th></th></tr>
+        <tr><th>Food</th><th>Station</th><th>Cal</th><th>P / C / F</th><th>Tags</th><th></th></tr>
       </thead>
       <tbody>
         {% for f in foods %}
@@ -24,7 +24,6 @@
           <td>{{ f.station }}</td>
           <td>{{ f.calories }}</td>
           <td>{{ f.protein_g|round(0)|int }} / {{ f.carbs_g|round(0)|int }} / {{ f.fat_g|round(0)|int }}</td>
-          <td>${{ '%.2f'|format(f.price) }}</td>
           <td><div class="tags">{% for d in f.diets %}<span class="tag tag-{{ d }}">{{ d.replace('_', ' ') }}</span>{% endfor %}</div></td>
           <td style="white-space:nowrap;text-align:right">
             <a class="btn btn-ghost btn-sm" href="{{ url_for('staff.edit_food', food_id=f.id) }}">Edit</a>

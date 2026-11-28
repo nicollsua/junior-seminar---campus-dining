@@ -4,7 +4,7 @@
 {% block content %}
 <section class="hero">
   <h1>Meal Builder</h1>
-  <p>Stack up your plate and see your total macros and cost before you even get in line. Rice + salmon + salad = ?</p>
+  <p>Stack up your plate and see your total macros before you even get in line. Rice + salmon + salad = ?</p>
 </section>
 
 <div class="builder-layout">
@@ -52,11 +52,11 @@
 
       <div class="totals-grid" id="totals">
         <div class="stat"><div class="label">Calories</div><div class="value" data-total="calories">0</div></div>
-        <div class="stat highlight"><div class="label">Total Cost</div><div class="value" data-total="cost">$0.00</div></div>
+        <div class="stat highlight"><div class="label">Meal Price</div><div class="value">${{ '%.0f'|format(meal_price) }}<small> flat</small></div><div class="small muted">or a meal swipe / dining points</div></div>
         <div class="stat"><div class="label">Protein</div><div class="value"><span data-total="protein_g">0</span><small>g</small></div></div>
         <div class="stat"><div class="label">Carbs</div><div class="value"><span data-total="carbs_g">0</span><small>g</small></div></div>
         <div class="stat"><div class="label">Fat</div><div class="value"><span data-total="fat_g">0</span><small>g</small></div></div>
-        <div class="stat"><div class="label">Protein per $</div><div class="value"><span data-total="protein_per_dollar">0</span><small>g</small></div></div>
+        <div class="stat"><div class="label">Protein / 100 cal</div><div class="value"><span data-total="protein_per_100_cal">0</span><small>g</small></div></div>
       </div>
     </section>
 

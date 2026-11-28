@@ -2,7 +2,9 @@
 
 **CSCI 310: Junior Seminar · Fall 2026 · Nicoll Suarez · Fisk University (Nashville, TN)**
 
-A mobile-friendly website that shows what's being served in the caf, with nutrition info, prices, dietary filters, a meal builder, and charts. Student workers can update it every shift so the menu is actually accurate.
+A mobile-friendly website that shows what's being served in the caf, with nutrition info, dietary filters, a meal builder, and charts. Student workers can update it every shift so the menu is actually accurate.
+
+> **👩‍🏫 Grading / want to try it?** See **[HOW_TO_RUN.md](HOW_TO_RUN.md)**. On Windows just double-click `start.bat`, on Mac run `bash start.sh`. It sets everything up and opens the site.
 
 ![Available Now page](docs/screenshots/available-now.png)
 
@@ -13,8 +15,8 @@ A mobile-friendly website that shows what's being served in the caf, with nutrit
 Our cafeteria doesn't post any macros (calories, carbs, fat, protein), and there's no posted menu, so you don't know what's there until you walk in. That's annoying for everyone, but it's really hard if you have a dietary restriction (vegan, halal, gluten-free, etc.) or if you're trying to hit fitness goals.
 
 So the goal of this project was to build something that:
-- shows every food with **nutrition info and prices**
-- lets you **build a meal** and see your total macros + cost before you get in line
+- shows every food with **nutrition info**
+- lets you **build a meal** and see your total macros before you get in line
 - has **filters** for dietary restrictions and allergens
 - gets **updated by staff/student workers each shift** so it's always up to date
 - works well on your **phone**, since that's what everyone's going to use it on
@@ -27,7 +29,7 @@ So the goal of this project was to build something that:
 | Feature (from my proposal) | Where it is |
 |---|---|
 | Nutrition info for all foods | Every food card + the **More Info** popup with a full Nutrition Facts label |
-| Meal builder (combine foods, see totals) | **Meal Builder** page: totals, cost, macro donut chart, % of daily goal |
+| Meal builder (combine foods, see totals) | **Meal Builder** page: totals, macro donut chart, % of daily goal |
 | Dietary filters | Vegan, Vegetarian, Gluten-Free, Halal + "avoid" filters for milk, eggs, wheat, soy, fish, sesame |
 | Daily updates from student workers | **Staff** page: flip an item off when it runs out, add/remove foods, everyone sees who updated it last |
 | Interactive graphs and charts | **More Info** donut charts + the **Insights** page (6 charts with hover tooltips) |
@@ -39,7 +41,8 @@ So the goal of this project was to build something that:
 - Southern / Nashville food in the data: hot chicken, fried catfish, mac & cheese, collard greens, candied yams, cornbread, banana pudding, peach cobbler, sweet tea 🍑
 - **Fitness goals** in the meal builder (Standard 2,000 cal, High Protein / Gym, Lower Carb)
 - **Save meals** on your device and **share a meal** with a link
-- **Sort by protein per dollar** (for my broke gym people 😅)
+- **Sort by leanest protein** (most protein per calorie, for my gym people 💪)
+- Shows the real Fisk setup: **one flat price per meal ($15, or a swipe / dining points)** instead of per-item prices, plus the real caf hours (breakfast 7-10am, lunch 11am-2pm, dinner 4-7pm)
 - **Manager vs. student worker** accounts. Workers update the menu, managers can also add/edit/retire foods
 - A **"Runs out the most"** list so the kitchen knows what to make more of
 - Every chart has a **"Show data"** table for accessibility
@@ -74,7 +77,9 @@ No API keys or paid services needed.
 
 ## How to run it
 
-You need **Python 3.10+**.
+**Easiest way:** double-click **`start.bat`** (Windows) or run **`bash start.sh`** (Mac/Linux). It makes the virtual environment, installs everything, and opens the site in your browser. Full step-by-step instructions with troubleshooting are in **[HOW_TO_RUN.md](HOW_TO_RUN.md)**.
+
+**Manual way** (you need **Python 3.9+**):
 
 ```bash
 # 1. clone it
@@ -90,10 +95,10 @@ python -m venv .venv
 pip install -r requirements.txt
 
 # 4. run it
-python run.py
+python run.py --open
 ```
 
-Then open **http://127.0.0.1:5000**.
+It opens **http://127.0.0.1:5050** (if that port is taken it uses the next free one and prints the link). I didn't use Flask's usual port 5000 because Macs use it for AirPlay. Use `python run.py --debug` while working on the code so changes reload automatically.
 
 The database gets created automatically the first time you run it. To reset it back to the starter data:
 
@@ -101,7 +106,7 @@ The database gets created automatically the first time you run it. To reset it b
 flask --app run init-db
 ```
 
-**Want to try it on your phone?** Run `python run.py --host`, then on your phone (same wifi) go to `http://<your computer's IP>:5000`.
+**Want to try it on your phone?** Run `python run.py --host`, then on your phone (same wifi) go to `http://<your computer's IP>:5050`.
 
 ### Staff logins (demo)
 
@@ -118,7 +123,7 @@ flask --app run init-db
 python -m pytest
 ```
 
-There are 44 tests covering the filters, menu rotation, meal hours, meal math, the API, and the staff login/permissions.
+There are 47 tests covering the filters, menu rotation, meal hours, meal math, the API, the staff login/permissions, and rebuilding an old database.
 
 ---
 
@@ -126,8 +131,12 @@ There are 44 tests covering the filters, menu rotation, meal hours, meal math, t
 
 ```
 junior-seminar---campus-dining/
+├── HOW_TO_RUN.md            # step-by-step guide for graders
+├── start.bat               # one-click start (Windows)
+├── start.sh                # one-command start (Mac/Linux)
 ├── run.py                  # starts the app
 ├── requirements.txt
+├── render.yaml             # optional: deploy a live copy on Render
 ├── dining/
 │   ├── __init__.py         # app factory (creates the Flask app)
 │   ├── schema.sql          # database tables
@@ -146,7 +155,7 @@ junior-seminar---campus-dining/
 
 ### Database
 
-- **food_items**: name, station, category, serving size, calories, protein, carbs, fat, sugar, fiber, sodium, price, dietary tags, allergens
+- **food_items**: name, station, category, serving size, calories, protein, carbs, fat, sugar, fiber, sodium, dietary tags, allergens (no prices, since every meal is the same flat price)
 - **menu_entries**: which food is on which date + meal, and if it's available (or ran out)
 - **staff_users**: staff accounts (passwords are hashed)
 - **update_log**: every change staff make, with who did it and when
@@ -182,12 +191,14 @@ The pages load their data from a small JSON API, so a mobile app could use the s
 4. **Time zones.** "Available Now" has to know if it's breakfast, lunch, or dinner in *Nashville*, not whatever time the server is in. I used Python's `zoneinfo`, but on Windows it also needs the `tzdata` package or it crashes.
 5. **Security for the staff side.** I didn't want random people changing the menu, so I added hashed passwords, CSRF tokens on every form, and a check so the login page can't redirect you to some other website. The filters build SQL, so I only allow known column names and use parameters for everything else, to avoid SQL injection (there's a test for this too).
 6. **Picking the right charts.** My first idea was a pie chart for dietary options, but one food can be vegan *and* gluten-free *and* halal, so the slices would add up to more than 100%. A bar chart made more sense. I also made sure the protein/carbs/fat colors are colorblind-friendly.
-7. **Making it work on phones.** The top nav didn't fit on small screens, so I added a bottom tab bar like a real app. I also had to make sure the meal builder still works if a browser blocks local storage (like some private modes).
+7. **Changing my mind about prices.** My proposal said "see total macros + cost", so at first I gave every food its own price and the meal builder added them up. Then I remembered that's not how our caf works: you pay one flat price per meal ($15 if you don't have a swipe or dining points) no matter what you get. So I took prices out of the database, the cards, the meal builder, and the charts, and replaced the "protein per dollar" stuff with "protein per 100 calories", which is more useful anyway. I also added a check so if someone already had the old database, the app rebuilds it automatically instead of crashing.
+8. **Making sure other people can run it.** It worked on my laptop, but my graders have to be able to launch it too. I made `start.bat` / `start.sh` so it's basically double-click and go, and a [HOW_TO_RUN.md](HOW_TO_RUN.md) with troubleshooting. I also tested it by downloading a fresh copy from GitHub like a grader would.
+9. **Making it work on phones.** The top nav didn't fit on small screens, so I added a bottom tab bar like a real app. I also had to make sure the meal builder still works if a browser blocks local storage (like some private modes).
 
 ## Limitations
 
 - **Data accuracy:** nutrition values are estimates. The real dining staff would need to confirm them, especially allergens, halal, and gluten-free.
-- **Menu variability:** the rotation and the meal hours are placeholders I made up. They're easy to change in `seed_data.py` and `menu_logic.py`.
+- **Menu variability:** the weekly rotation is a placeholder I made up (the meal hours and the $15 meal price are the real ones). They're easy to change in `seed_data.py` and `menu_logic.py`.
 - **Technical constraints:** SQLite is great for a project like this, but for real campus traffic I'd switch to PostgreSQL and host it somewhere.
 - **Limited scope:** it only covers one dining hall right now, and saved meals only live on your own device.
 
@@ -198,7 +209,7 @@ The pages load their data from a small JSON API, so a mobile app could use the s
 - Feedback and rating system for dishes
 - Expanded analytics for dining services (what runs out, what nobody eats)
 - A real mobile app version (the API is already there for it)
-- Deploying it online so people can actually use it
+- Deploying it online so people can actually use it (`render.yaml` is already set up for this)
 
 ---
 

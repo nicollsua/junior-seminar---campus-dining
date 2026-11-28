@@ -35,11 +35,14 @@ def create_app(test_config=None):
     app.register_blueprint(api.bp)
     app.register_blueprint(staff.bp)
 
+    from .menu_logic import MEAL_PRICE
+
     @app.context_processor
     def inject_globals():
         return {
             "school_name": app.config["SCHOOL_NAME"],
             "hall_name": app.config["DINING_HALL_NAME"],
+            "meal_price": MEAL_PRICE,
         }
 
     return app

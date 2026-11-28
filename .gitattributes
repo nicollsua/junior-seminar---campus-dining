@@ -1,0 +1,5 @@
+# keep line endings right so the start scripts work on every computer
+* text=auto
+*.bat text eol=crlf
+*.sh  text eol=lf
+*.png binary

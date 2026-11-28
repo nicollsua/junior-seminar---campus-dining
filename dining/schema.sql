@@ -1,6 +1,9 @@
 -- Campus Dining Dashboard database
 -- SQLite. Run through `flask --app run init-db` (or it runs automatically the first time).
 
+-- bump this number whenever the tables change, so old databases get rebuilt
+PRAGMA user_version = 2;
+
 DROP TABLE IF EXISTS update_log;
 DROP TABLE IF EXISTS menu_entries;
 DROP TABLE IF EXISTS food_items;
@@ -22,7 +25,6 @@ CREATE TABLE food_items (
     sugar_g        REAL    NOT NULL CHECK (sugar_g >= 0),
     fiber_g        REAL    NOT NULL DEFAULT 0,
     sodium_mg      INTEGER NOT NULL DEFAULT 0,
-    price          REAL    NOT NULL CHECK (price >= 0),
     is_vegan       INTEGER NOT NULL DEFAULT 0,
     is_vegetarian  INTEGER NOT NULL DEFAULT 0,
     is_gluten_free INTEGER NOT NULL DEFAULT 0,

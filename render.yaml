@@ -1,0 +1,15 @@
+# Optional: deploy a live copy on Render (free plan) so anyone can open it with a link.
+# On render.com: New + -> Blueprint -> pick this repo. Render reads this file.
+# Note: the free plan resets the database whenever the app restarts, which is fine for a demo.
+services:
+  - type: web
+    name: fisk-campus-dining
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 1 --bind 0.0.0.0:$PORT "dining:create_app()"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true

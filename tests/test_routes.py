@@ -57,13 +57,21 @@ def test_api_meal(client):
 
 def test_api_meal_bad_body(client):
     assert client.post("/api/meal", json={"items": "nope"}).status_code == 400
-    assert client.post("/api/meal", data="garbage").get_json()["cost"] == 0
+    assert client.post("/api/meal", data="garbage").get_json()["items"] == []
+
+
+def test_no_per_item_prices(client):
+    # Fisk charges one flat price per meal, so foods shouldn't have prices
+    food = client.get("/api/foods/1").get_json()
+    assert "price" not in food
+    assert client.post("/api/meal", json={"items": [{"id": 1}]}).get_json()["meal_price"] == 15.0
 
 
 def test_api_stats(client):
     data = client.get("/api/stats").get_json()
     assert data["kpis"]["total_items"] > 0
-    assert len(data["top_protein_per_dollar"]) == 10
+    assert data["kpis"]["meal_price"] == 15.0
+    assert len(data["top_lean_protein"]) == 10
     assert [d["label"] for d in data["diet_counts"]] == ["Vegan", "Vegetarian", "Gluten-Free", "Halal"]
 
 
@@ -141,7 +149,7 @@ def test_manager_can_create_food(client, staff):
     token = staff.token()
     form = {
         "csrf_token": token, "name": "Hot Honey Wings", "station": "Grill", "category": "Entree",
-        "serving_size": "6 wings", "price": "7.50", "calories": "540", "protein_g": "34",
+        "serving_size": "6 wings", "calories": "540", "protein_g": "34",
         "carbs_g": "20", "fat_g": "36", "sugar_g": "14", "is_vegan": "on", "allergen_soy": "on",
     }
     res = client.post("/staff/foods/new", data=form)
@@ -160,12 +168,26 @@ def test_manager_form_validation(client, staff):
     staff.login("manager")
     res = client.post("/staff/foods/new", data={
         "csrf_token": staff.token(), "name": "", "station": "Grill", "category": "Entree",
-        "serving_size": "1", "price": "-2", "calories": "lots", "protein_g": "1", "carbs_g": "1",
+        "serving_size": "1", "calories": "lots", "protein_g": "-2", "carbs_g": "1",
         "fat_g": "1", "sugar_g": "1"})
     html = res.get_data(as_text=True)
     assert "Name is required" in html
     assert "Calories must be a number" in html
-    assert "Price can&#39;t be negative" in html or "Price can't be negative" in html
+    assert "Protein can&#39;t be negative" in html or "Protein can't be negative" in html
+
+
+def test_old_database_gets_rebuilt(tmp_path):
+    """If someone ran an older version (with prices), the app should rebuild the database instead of crashing."""
+    import sqlite3
+    from dining import create_app
+
+    db_path = tmp_path / "old.sqlite3"
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("CREATE TABLE food_items (id INTEGER PRIMARY KEY, name TEXT, price REAL)")
+    conn.close()
+
+    app = create_app({"TESTING": True, "DATABASE": str(db_path)})
+    assert app.test_client().get("/api/foods").get_json()["count"] > 0
 
 
 def test_manager_can_retire_food(client, staff):

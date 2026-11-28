@@ -197,9 +197,17 @@ FOOD_FIELDS = {
     "name": (str, True), "description": (str, False), "emoji": (str, False),
     "station": (str, True), "category": (str, True), "serving_size": (str, True),
     "calories": (int, True), "protein_g": (float, True), "carbs_g": (float, True), "fat_g": (float, True),
-    "sugar_g": (float, True), "fiber_g": (float, False), "sodium_mg": (int, False), "price": (float, True),
+    "sugar_g": (float, True), "fiber_g": (float, False), "sodium_mg": (int, False),
 }
 CATEGORIES = ["Breakfast", "Entree", "Side", "Dessert", "Drink"]
+
+
+def nice_label(field):
+    """protein_g -> protein, serving_size -> serving size (for error messages)"""
+    for unit in ("_mg", "_g"):
+        if field.endswith(unit):
+            field = field[: -len(unit)]
+    return field.replace("_", " ")
 
 
 def parse_food_form(form):
@@ -209,7 +217,7 @@ def parse_food_form(form):
         raw = form.get(field, "").strip()
         if not raw:
             if required:
-                errors.append(f"{field.replace('_', ' ')} is required")
+                errors.append(f"{nice_label(field)} is required")
             values[field] = "" if kind is str else 0
             continue
         if kind is str:
@@ -218,9 +226,9 @@ def parse_food_form(form):
             try:
                 values[field] = kind(raw)
                 if values[field] < 0:
-                    errors.append(f"{field.replace('_', ' ')} can't be negative")
+                    errors.append(f"{nice_label(field)} can't be negative")
             except ValueError:
-                errors.append(f"{field.replace('_', ' ')} must be a number")
+                errors.append(f"{nice_label(field)} must be a number")
     if values.get("category") and values["category"] not in CATEGORIES:
         errors.append("pick a valid category")
     values["emoji"] = values.get("emoji") or "🍽️"
