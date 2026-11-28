@@ -84,3 +84,8 @@ def meal():
 @bp.errorhandler(404)
 def api_error(err):
     return jsonify({"error": getattr(err, "description", str(err))}), err.code
+
+
+@bp.get("/stats")
+def stats():
+    return jsonify(ml.stats())

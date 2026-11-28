@@ -277,3 +277,72 @@ def meal_totals(items, goal="standard"):
         "macro_split": macro_split,
         "protein_per_dollar": round(totals["protein_g"] / cost, 1) if cost else 0,
     }
+
+
+# ---------------------------------------------------------------- dashboard stats
+def stats():
+    """Everything the Insights page needs in one call."""
+    db = get_db()
+    foods = list_foods()  # all active foods
+    today = today_str()
+    status = current_period()
+    now_menu = get_menu(today, status["period"])
+
+    def avg(values):
+        values = list(values)
+        return round(sum(values) / len(values), 1) if values else 0
+
+    by_station = {}
+    for f in foods:
+        by_station.setdefault(f["station"], []).append(f)
+    station_names = [s for s in STATION_ORDER if s in by_station] + \
+                    [s for s in by_station if s not in STATION_ORDER]
+
+    macro_by_station = []
+    for s in station_names:
+        items = [f for f in by_station[s] if f["calories"] > 0]
+        p = sum(f["protein_g"] * 4 for f in items)
+        c = sum(f["carbs_g"] * 4 for f in items)
+        fat = sum(f["fat_g"] * 9 for f in items)
+        total = p + c + fat or 1
+        macro_by_station.append({"station": s, "protein": round(100 * p / total),
+                                 "carbs": round(100 * c / total), "fat": round(100 * fat / total)})
+
+    categories = {}
+    for f in foods:
+        categories.setdefault(f["category"], []).append(f["price"])
+
+    paid_protein = [f for f in foods if f["price"] > 0 and f["protein_g"] > 0]
+    top_ppd = sorted(paid_protein, key=lambda f: f["protein_g"] / f["price"], reverse=True)[:10]
+
+    ran_out = db.execute(
+        """SELECT f.name, COUNT(*) AS times FROM menu_entries m JOIN food_items f ON f.id = m.food_id
+           WHERE m.available = 0 GROUP BY f.id ORDER BY times DESC, f.name LIMIT 5""").fetchall()
+
+    available_now = [f for f in now_menu if f["available"]]
+    return {
+        "kpis": {
+            "total_items": len(foods),
+            "on_menu_now": len(now_menu),
+            "available_now": len(available_now),
+            "period": status["label"],
+            "vegan_now": sum(1 for f in available_now if f["is_vegan"]),
+            "avg_price": avg(f["price"] for f in foods),
+            "avg_entree_calories": round(avg(f["calories"] for f in foods if f["category"] == "Entree")),
+        },
+        "top_protein_per_dollar": [
+            {"name": f["name"], "value": round(f["protein_g"] / f["price"], 1),
+             "protein_g": f["protein_g"], "price": f["price"]} for f in top_ppd],
+        "avg_calories_by_station": [
+            {"label": s, "value": round(avg(f["calories"] for f in by_station[s]))} for s in station_names],
+        "avg_price_by_category": [
+            {"label": c, "value": round(sum(v) / len(v), 2)} for c, v in sorted(categories.items())],
+        "macro_by_station": macro_by_station,
+        # a list (not a dict) because Flask sorts dict keys and I want this order
+        "diet_counts": [{"label": label, "value": sum(1 for f in foods if f[DIETS[key]])}
+                        for key, label in DIET_LABELS.items()],
+        "price_vs_protein": [
+            {"name": f["name"], "x": f["price"], "y": f["protein_g"], "calories": f["calories"]}
+            for f in foods if f["category"] in ("Entree", "Breakfast")],
+        "most_ran_out": [dict(r) for r in ran_out],
+    }

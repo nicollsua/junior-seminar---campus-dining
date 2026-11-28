@@ -34,3 +34,8 @@ def full_menu():
         allergens=ml.ALLERGENS,
         stations=ml.stations(),
     )
+
+
+@bp.route("/dashboard")
+def dashboard():
+    return render_template("dashboard.html")

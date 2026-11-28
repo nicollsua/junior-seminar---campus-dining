@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Insights{% endblock %}
+{% block page_id %}dashboard{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Dining Insights</h1>
+  <p>The numbers behind the caf. Where to get the most protein for your money, which stations are the heaviest, and how many options there are for every diet.</p>
+</section>
+
+<div class="kpi-row" id="kpis">
+  <div class="stat"><div class="label">Foods in database</div><div class="value" data-kpi="total_items">–</div></div>
+  <div class="stat highlight"><div class="label" data-kpi-label="available">Available now</div><div class="value" data-kpi="available_now">–</div></div>
+  <div class="stat"><div class="label">Vegan options now</div><div class="value" data-kpi="vegan_now">–</div></div>
+  <div class="stat"><div class="label">Average price</div><div class="value" data-kpi="avg_price">–</div></div>
+  <div class="stat"><div class="label">Avg entree calories</div><div class="value" data-kpi="avg_entree_calories">–</div></div>
+</div>
+
+<div class="chart-grid">
+  <section class="card chart-card">
+    <h3>Best protein for your money</h3>
+    <p class="sub">Grams of protein per dollar, top 10</p>
+    <div class="chart-box"><canvas id="chart-ppd" role="img" aria-label="Top 10 foods by protein per dollar"></canvas></div>
+    <details class="small"><summary>Show data</summary><div data-table="ppd"></div></details>
+  </section>
+
+  <section class="card chart-card">
+    <h3>Where the calories come from</h3>
+    <p class="sub">Share of calories from protein, carbs, and fat at each station</p>
+    <div class="chart-box"><canvas id="chart-macros" role="img" aria-label="Macro split by station"></canvas></div>
+    <details class="small"><summary>Show data</summary><div data-table="macros"></div></details>
+  </section>
+
+  <section class="card chart-card">
+    <h3>Average calories by station</h3>
+    <p class="sub">Per serving, across everything the station serves</p>
+    <div class="chart-box"><canvas id="chart-cal" role="img" aria-label="Average calories by station"></canvas></div>
+    <details class="small"><summary>Show data</summary><div data-table="cal"></div></details>
+  </section>
+
+  <section class="card chart-card">
+    <h3>Average price by category</h3>
+    <p class="sub">A la carte / guest prices</p>
+    <div class="chart-box"><canvas id="chart-price" role="img" aria-label="Average price by category"></canvas></div>
+    <details class="small"><summary>Show data</summary><div data-table="price"></div></details>
+  </section>
+
+  <section class="card chart-card">
+    <h3>Options for every diet</h3>
+    <p class="sub">Number of foods with each tag (one food can have more than one)</p>
+    <div class="chart-box"><canvas id="chart-diets" role="img" aria-label="Number of foods per dietary tag"></canvas></div>
+    <details class="small"><summary>Show data</summary><div data-table="diets"></div></details>
+  </section>
+
+  <section class="card chart-card">
+    <h3>Price vs. protein</h3>
+    <p class="sub">Entrees and breakfast items. Up and to the left = best deal. Hover a dot to see the food.</p>
+    <div class="chart-box"><canvas id="chart-scatter" role="img" aria-label="Scatter plot of price versus protein"></canvas></div>
+    <details class="small"><summary>Show data</summary><div data-table="scatter"></div></details>
+  </section>
+</div>
+
+<section class="card section" style="margin-top:16px">
+  <h3>Runs out the most</h3>
+  <p class="sub muted small" style="margin-top:0">Based on what student workers have marked as "ran out". Helps the kitchen know what to make more of.</p>
+  <div id="ran-out"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
