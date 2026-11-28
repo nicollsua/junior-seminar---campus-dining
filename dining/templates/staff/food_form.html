@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if food and food.id else 'New' }} Food{% endblock %}
+{% block content %}
+{% set heading = ('Edit ' ~ food.name) if food and food.id else 'New Food Item' %}
+{% include "staff/_staff_header.html" %}
+
+{% macro val(field, default='') %}{{ food[field] if food and food[field] is not none else default }}{% endmacro %}
+
+<form class="card section" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <h3>Basics</h3>
+  <div class="form-grid">
+    <div class="full"><label for="name">Name *</label><input type="text" id="name" name="name" value="{{ val('name') }}" required maxlength="80"></div>
+    <div class="full"><label for="description">Description</label><textarea id="description" name="description" rows="2" maxlength="200">{{ val('description') }}</textarea></div>
+    <div><label for="emoji">Emoji</label><input type="text" id="emoji" name="emoji" value="{{ val('emoji', '🍽️') }}" maxlength="8"></div>
+    <div>
+      <label for="station">Station *</label>
+      <select id="station" name="station" required>
+        {% for s in stations %}<option {% if val('station') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="category">Category *</label>
+      <select id="category" name="category" required>
+        {% for c in categories %}<option {% if val('category') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div><label for="serving_size">Serving size *</label><input type="text" id="serving_size" name="serving_size" value="{{ val('serving_size') }}" placeholder="1 cup" required></div>
+    <div><label for="price">Price ($) *</label><input type="number" id="price" name="price" value="{{ val('price') }}" step="0.05" min="0" required></div>
+  </div>
+
+  <h3 style="margin-top:20px">Nutrition (per serving)</h3>
+  <div class="form-grid">
+    <div><label for="calories">Calories *</label><input type="number" id="calories" name="calories" value="{{ val('calories') }}" min="0" required></div>
+    <div><label for="protein_g">Protein (g) *</label><input type="number" id="protein_g" name="protein_g" value="{{ val('protein_g') }}" min="0" step="0.1" required></div>
+    <div><label for="carbs_g">Carbs (g) *</label><input type="number" id="carbs_g" name="carbs_g" value="{{ val('carbs_g') }}" min="0" step="0.1" required></div>
+    <div><label for="fat_g">Fat (g) *</label><input type="number" id="fat_g" name="fat_g" value="{{ val('fat_g') }}" min="0" step="0.1" required></div>
+    <div><label for="sugar_g">Sugar (g) *</label><input type="number" id="sugar_g" name="sugar_g" value="{{ val('sugar_g') }}" min="0" step="0.1" required></div>
+    <div><label for="fiber_g">Fiber (g)</label><input type="number" id="fiber_g" name="fiber_g" value="{{ val('fiber_g') }}" min="0" step="0.1"></div>
+    <div><label for="sodium_mg">Sodium (mg)</label><input type="number" id="sodium_mg" name="sodium_mg" value="{{ val('sodium_mg') }}" min="0"></div>
+  </div>
+  <p class="small muted" id="cal-check"></p>
+
+  <h3 style="margin-top:20px">Dietary tags</h3>
+  <div class="checkbox-row">
+    {% for key, col in diets.items() %}
+      <label><input type="checkbox" name="{{ col }}" {% if food and food[col] %}checked{% endif %}> {{ diet_labels[key] }}</label>
+    {% endfor %}
+  </div>
+
+  <h3 style="margin-top:20px">Contains allergens</h3>
+  <div class="checkbox-row">
+    {% for a in allergens %}
+      <label><input type="checkbox" name="allergen_{{ a }}" {% if food and a in food.allergens %}checked{% endif %}> {{ a|title }}</label>
+    {% endfor %}
+  </div>
+
+  <div style="display:flex;gap:10px;margin-top:22px">
+    <button class="btn btn-primary" type="submit">Save food</button>
+    <a class="btn btn-ghost" href="{{ url_for('staff.foods') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // quick sanity check so typos in the macros get caught (4 cal/g protein + carbs, 9 cal/g fat)
+  (function () {
+    const ids = ["calories", "protein_g", "carbs_g", "fat_g"];
+    const out = document.getElementById("cal-check");
+    function check() {
+      const [cal, p, c, f] = ids.map((id) => Number(document.getElementById(id).value) || 0);
+      if (!cal) { out.textContent = ""; return; }
+      const est = Math.round(p * 4 + c * 4 + f * 9);
+      const off = Math.abs(est - cal) / cal > 0.2;
+      out.textContent = `Macros add up to about ${est} calories${off ? " ⚠️ that's pretty far from what you typed, double check?" : " 👍"}`;
+    }
+    ids.forEach((id) => document.getElementById(id).addEventListener("input", check));
+    check();
+  })();
+</script>
+{% endblock %}

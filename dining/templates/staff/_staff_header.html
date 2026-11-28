@@ -1,0 +1,17 @@
+<div class="staff-head">
+  <div>
+    <h1 style="font-size:1.9rem;margin:0">{{ heading }}</h1>
+    <p class="muted" style="margin:2px 0 0">Logged in as <b>{{ current_user.display_name }}</b>
+      ({{ 'Manager' if current_user.role == 'manager' else 'Student Worker' }})</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('staff.dashboard') }}">Shift Update</a>
+    {% if current_user.role == 'manager' %}
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('staff.foods') }}">Food Items</a>
+    {% endif %}
+    <form method="post" action="{{ url_for('staff.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger btn-sm" type="submit">Log out</button>
+    </form>
+  </div>
+</div>

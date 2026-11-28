@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Food Items{% endblock %}
+{% block content %}
+{% set heading = "Food Items" %}
+{% include "staff/_staff_header.html" %}
+
+<section class="card section">
+  <div class="section-head">
+    <div>
+      <h2>All foods ({{ foods|length }})</h2>
+      <p class="meta-line">Retired foods stay in the database but don't show up for students.</p>
+    </div>
+    <a class="btn btn-gold" href="{{ url_for('staff.edit_food') }}">+ New food item</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Food</th><th>Station</th><th>Cal</th><th>P / C / F</th><th>Price</th><th>Tags</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for f in foods %}
+        <tr class="{{ '' if f.active else 'row-off' }}">
+          <td>{{ f.emoji }} <b>{{ f.name }}</b>{% if not f.active %} <span class="tag tag-soldout">Retired</span>{% endif %}</td>
+          <td>{{ f.station }}</td>
+          <td>{{ f.calories }}</td>
+          <td>{{ f.protein_g|round(0)|int }} / {{ f.carbs_g|round(0)|int }} / {{ f.fat_g|round(0)|int }}</td>
+          <td>${{ '%.2f'|format(f.price) }}</td>
+          <td><div class="tags">{% for d in f.diets %}<span class="tag tag-{{ d }}">{{ d.replace('_', ' ') }}</span>{% endfor %}</div></td>
+          <td style="white-space:nowrap;text-align:right">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('staff.edit_food', food_id=f.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('staff.toggle_active', food_id=f.id) }}" style="display:inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm {{ 'btn-danger' if f.active else 'btn-ghost' }}" type="submit">{{ 'Retire' if f.active else 'Restore' }}</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

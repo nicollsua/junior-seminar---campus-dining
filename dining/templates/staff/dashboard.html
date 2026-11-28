@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Shift Update{% endblock %}
+{% block head %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endblock %}
+{% block content %}
+{% set heading = "Shift Update" %}
+{% include "staff/_staff_header.html" %}
+
+<div class="card section">
+  <form class="staff-controls" method="get">
+    <div>
+      <label for="date">Date</label>
+      <input type="date" id="date" name="date" value="{{ menu_date }}">
+    </div>
+    <div>
+      <label for="period">Meal</label>
+      <select id="period" name="period">
+        {% for p in periods %}
+          <option value="{{ p }}" {% if p == period %}selected{% endif %}>{{ p|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Load menu</button>
+    {% if menu_date != today %}<a class="btn btn-ghost" href="{{ url_for('staff.dashboard') }}">Back to today</a>{% endif %}
+  </form>
+</div>
+
+<div class="builder-layout">
+  <section class="card section">
+    <div class="section-head">
+      <div>
+        <h2>{{ period|title }} · {{ menu_date }}</h2>
+        <p class="meta-line">Flip the switch off when something runs out. Students see it right away.</p>
+      </div>
+      <form method="post" action="{{ url_for('staff.all_available') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="date" value="{{ menu_date }}">
+        <input type="hidden" name="period" value="{{ period }}">
+        <button class="btn btn-ghost btn-sm" type="submit">Mark all available</button>
+      </form>
+    </div>
+
+    {% if items %}
+    <div class="table-wrap">
+      <table id="menu-table">
+        <thead><tr><th>Available</th><th>Food</th><th>Station</th><th></th></tr></thead>
+        <tbody>
+          {% for item in items %}
+          <tr class="{{ '' if item.available else 'row-off' }}">
+            <td>
+              <label class="switch" title="Available?">
+                <input type="checkbox" data-entry="{{ item.entry_id }}" {% if item.available %}checked{% endif %}
+                       aria-label="{{ item.name }} available">
+                <span class="slider"></span>
+              </label>
+            </td>
+            <td>{{ item.emoji }} <b>{{ item.name }}</b></td>
+            <td class="muted">{{ item.station }}</td>
+            <td style="text-align:right">
+              <form method="post" action="{{ url_for('staff.remove_from_menu') }}"
+                    onsubmit='return confirm({{ ("Remove " ~ item.name ~ " from this meal?")|tojson }})'>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="entry_id" value="{{ item.entry_id }}">
+                <button class="btn btn-danger btn-sm" type="submit" aria-label="Remove {{ item.name }}">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty">Nothing on this menu yet. Add something →</div>
+    {% endif %}
+  </section>
+
+  <aside>
+    <section class="card section">
+      <h3>Add a food to this meal</h3>
+      <form method="post" action="{{ url_for('staff.add_to_menu') }}" style="display:grid;gap:10px">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="date" value="{{ menu_date }}">
+        <input type="hidden" name="period" value="{{ period }}">
+        <select name="food_id" aria-label="Food to add" required>
+          <option value="">Choose a food...</option>
+          {% for f in addable %}
+            <option value="{{ f.id }}">{{ f.emoji }} {{ f.name }} ({{ f.station }})</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-gold" type="submit">+ Add to {{ period }}</button>
+      </form>
+      {% if current_user.role == 'manager' %}
+        <p class="small muted" style="margin-bottom:0">Not in the list? <a href="{{ url_for('staff.edit_food') }}">Create a new food item</a>.</p>
+      {% endif %}
+    </section>
+
+    <section class="card section">
+      <h3>Recent updates</h3>
+      {% if log %}
+      <ul class="log-list">
+        {% for entry in log %}
+          <li><b>{{ entry.username }}</b>: {{ entry.action }}<time>{{ entry.created_at.replace('T', ' ') }}</time></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+        <p class="muted small">No updates yet.</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/staff.js') }}"></script>
+{% endblock %}

@@ -90,7 +90,7 @@ FOODS = [
     ("Brown Rice", "Steamed whole-grain brown rice.", "🍚",
      "Global Eats", "Side", "1 cup", 220, 5, 46, 2, 1, 4, 10, 2.00, 1, 1, 1, 1, ""),
     ("Steamed Broccoli", "Lightly steamed broccoli florets.", "🥦",
-     "Global Eats", "Side", "1 cup", 55, 4, 11, 1, 2, 5, 60, 2.00, 1, 1, 1, 1, ""),
+     "Global Eats", "Side", "1 cup", 60, 4, 11, 0.5, 2, 5, 60, 2.00, 1, 1, 1, 1, ""),
     ("Vegetable Lo Mein", "Stir-fried noodles with cabbage, carrots, and peppers.", "🍜",
      "Global Eats", "Entree", "1.5 cups", 380, 11, 60, 11, 8, 4, 1100, 6.00, 1, 1, 0, 1, "wheat,soy"),
     ("Chicken Tikka Masala", "Chicken in a creamy spiced tomato sauce.", "🍛",
