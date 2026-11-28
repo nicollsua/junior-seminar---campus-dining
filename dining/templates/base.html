@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13365f">
+  <title>{% block title %}{{ hall_name }}{% endblock %} · Campus Dining Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body data-page="{% block page_id %}{% endblock %}">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span class="brand-text">
+          <strong>Campus Dining</strong>
+          <small>{{ school_name }} · Nashville, TN</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">Available Now</a>
+        <a href="/menu" class="{% if request.path.startswith('/menu') %}active{% endif %}">Full Menu</a>
+        <a href="/builder" class="{% if request.path.startswith('/builder') %}active{% endif %}">Meal Builder <span class="tray-count" data-tray-count hidden>0</span></a>
+        <a href="/dashboard" class="{% if request.path.startswith('/dashboard') %}active{% endif %}">Insights</a>
+        <a href="/staff" class="nav-staff {% if request.path.startswith('/staff') %}active{% endif %}">Staff</a>
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flashes container">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer container">
+    <p>Built for CSCI 310: Junior Seminar · Fall 2026 · Nicoll Suarez</p>
+    <p class="muted small">Nutrition values are estimates for a typical serving. If you have a serious allergy, double check with dining staff.</p>
+  </footer>
+
+  <!-- bottom tab bar for phones -->
+  <nav class="tabbar" aria-label="Mobile">
+    <a href="/" class="{% if request.path == '/' %}active{% endif %}"><span aria-hidden="true">🍽️</span>Now</a>
+    <a href="/menu" class="{% if request.path.startswith('/menu') %}active{% endif %}"><span aria-hidden="true">📋</span>Menu</a>
+    <a href="/builder" class="{% if request.path.startswith('/builder') %}active{% endif %}"><span aria-hidden="true">🥗</span>Meal<span class="tray-count" data-tray-count hidden>0</span></a>
+    <a href="/dashboard" class="{% if request.path.startswith('/dashboard') %}active{% endif %}"><span aria-hidden="true">📊</span>Insights</a>
+  </nav>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
