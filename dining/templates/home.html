@@ -1,8 +1,62 @@
 {% extends "base.html" %}
+{% block title %}Available Now{% endblock %}
 {% block page_id %}home{% endblock %}
 {% block content %}
 <section class="hero">
-  <h1>What's in the caf right now?</h1>
-  <p>Menu, nutrition, and prices for {{ hall_name }}. Coming soon!</p>
+  <div class="hero-row">
+    <div>
+      <span class="pill pill-gold"><span class="live-dot"></span> Available Now</span>
+      <h1 style="margin-top:10px">What's in the caf?</h1>
+      <p>Check the menu, macros, and prices <em>before</em> you walk over. Updated by student workers every shift.</p>
+      <p class="meta-line" style="color:#dbe6f5">
+        <span class="pill {{ 'pill-open' if status.is_open else 'pill-closed' }}" id="status-pill">{{ status.message }}</span>
+      </p>
+    </div>
+    <div class="period-tabs" role="tablist" aria-label="Meal period">
+      {% for p in ['breakfast', 'lunch', 'dinner'] %}
+        <button type="button" role="tab" data-period="{{ p }}" aria-selected="{{ 'true' if p == status.period else 'false' }}">{{ p|title }}</button>
+      {% endfor %}
+    </div>
+  </div>
 </section>
+
+{% set show_sort = false %}
+{% set stations = [] %}
+{% include "_filters.html" %}
+
+<section class="section">
+  <div class="section-head">
+    <div>
+      <h2 id="menu-heading">{{ status.label }} Menu</h2>
+      <p class="meta-line" id="menu-meta">Loading...</p>
+    </div>
+    <div class="staff-controls">
+      <div>
+        <label for="menu-date">Date</label>
+        <input type="date" id="menu-date" value="{{ today }}">
+      </div>
+    </div>
+  </div>
+  <div id="menu-groups" data-default-period="{{ status.period }}" data-today="{{ today }}"></div>
+</section>
+
+<section class="section card">
+  <h3>Today's Hours</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Meal</th><th>Opens</th><th>Closes</th></tr></thead>
+      <tbody>
+        {% for h in hours %}
+          <tr><td>{{ h.label }}</td><td>{{ h.start }}</td><td>{{ h.end }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small" style="margin-bottom:0">All times are Central (Nashville) time.</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
 {% endblock %}

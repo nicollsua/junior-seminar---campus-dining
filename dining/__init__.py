@@ -29,9 +29,10 @@ def create_app(test_config=None):
 
     db.init_app(app)
 
-    from .routes import pages
+    from .routes import api, pages
 
     app.register_blueprint(pages.bp)
+    app.register_blueprint(api.bp)
 
     @app.context_processor
     def inject_globals():

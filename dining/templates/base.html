@@ -58,6 +58,7 @@
     <a href="/dashboard" class="{% if request.path.startswith('/dashboard') %}active{% endif %}"><span aria-hidden="true">📊</span>Insights</a>
   </nav>
 
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

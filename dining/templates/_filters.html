@@ -1,0 +1,34 @@
+{# shared filter bar used on the Available Now + Full Menu pages #}
+<div class="card section" id="filters">
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search food (ex: chicken, rice, pudding)" aria-label="Search food">
+    {% if show_sort %}
+    <select id="sort" aria-label="Sort by">
+      <option value="name">Sort: A to Z</option>
+      <option value="protein">Most protein</option>
+      <option value="protein_per_dollar">Most protein per $</option>
+      <option value="calories_low">Lowest calories</option>
+      <option value="calories_high">Highest calories</option>
+      <option value="price_low">Cheapest</option>
+    </select>
+    {% endif %}
+  </div>
+  <div class="chip-row" role="group" aria-label="Dietary filters">
+    {% for key, label in diets.items() %}
+      <button type="button" class="chip" data-diet="{{ key }}" aria-pressed="false">{{ label }}</button>
+    {% endfor %}
+    <span class="muted small" style="align-self:center;padding:0 4px">Avoid:</span>
+    {% for a in allergens %}
+      <button type="button" class="chip" data-exclude="{{ a }}" aria-pressed="false">No {{ a }}</button>
+    {% endfor %}
+    <button type="button" class="chip" id="clear-filters">✕ Clear</button>
+  </div>
+  {% if stations %}
+  <div class="chip-row" role="group" aria-label="Stations" style="margin-top:8px">
+    <button type="button" class="chip" data-station="" aria-pressed="true">All stations</button>
+    {% for s in stations %}
+      <button type="button" class="chip" data-station="{{ s }}" aria-pressed="false">{{ s }}</button>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
