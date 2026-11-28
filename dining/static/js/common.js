@@ -316,4 +316,9 @@ class FilterBar {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => Tray.updateBadges());
+document.addEventListener("DOMContentLoaded", () => {
+  Tray.updateBadges();
+  // deep link to a food's info popup, ex: /menu#food-10
+  const match = location.hash.match(/^#food-(\d+)$/);
+  if (match) openFoodModal(Number(match[1]));
+});
