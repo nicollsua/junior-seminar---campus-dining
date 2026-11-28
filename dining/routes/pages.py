@@ -21,6 +21,11 @@ def home():
     )
 
 
+@bp.route("/builder")
+def builder():
+    return render_template("builder.html", goals={k: v["label"] for k, v in ml.GOALS.items()})
+
+
 @bp.route("/menu")
 def full_menu():
     return render_template(

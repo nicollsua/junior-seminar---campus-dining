@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Meal Builder{% endblock %}
+{% block page_id %}builder{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Meal Builder</h1>
+  <p>Stack up your plate and see your total macros and cost before you even get in line. Rice + salmon + salad = ?</p>
+</section>
+
+<div class="builder-layout">
+  <div>
+    <section class="card section">
+      <div class="section-head">
+        <h2>Your Meal</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-ghost btn-sm" id="share-meal">🔗 Share</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="save-meal">💾 Save meal</button>
+          <button type="button" class="btn btn-danger btn-sm" id="clear-tray">Clear</button>
+        </div>
+      </div>
+      <ul class="tray-list" id="tray-list"></ul>
+    </section>
+
+    <section class="card section">
+      <div class="section-head">
+        <h2>Add Food</h2>
+        <label class="small" style="display:inline-flex;gap:6px;align-items:center;margin:0">
+          <input type="checkbox" id="only-now" checked> Only what's on the menu right now
+        </label>
+      </div>
+      <input type="search" id="quick-search" placeholder="Search to add..." aria-label="Search foods to add" style="margin-bottom:10px">
+      <div class="quick-add" id="quick-add"></div>
+    </section>
+
+    <section class="card section" id="saved-section">
+      <h2>Saved Meals</h2>
+      <p class="muted small" style="margin-top:0">Saved on this device only.</p>
+      <div id="saved-list"></div>
+    </section>
+  </div>
+
+  <aside>
+    <section class="card section">
+      <div class="section-head">
+        <h2>Total</h2>
+        <select id="goal" aria-label="Nutrition goal" style="width:auto">
+          {% for key, label in goals.items() %}
+            <option value="{{ key }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="totals-grid" id="totals">
+        <div class="stat"><div class="label">Calories</div><div class="value" data-total="calories">0</div></div>
+        <div class="stat highlight"><div class="label">Total Cost</div><div class="value" data-total="cost">$0.00</div></div>
+        <div class="stat"><div class="label">Protein</div><div class="value"><span data-total="protein_g">0</span><small>g</small></div></div>
+        <div class="stat"><div class="label">Carbs</div><div class="value"><span data-total="carbs_g">0</span><small>g</small></div></div>
+        <div class="stat"><div class="label">Fat</div><div class="value"><span data-total="fat_g">0</span><small>g</small></div></div>
+        <div class="stat"><div class="label">Protein per $</div><div class="value"><span data-total="protein_per_dollar">0</span><small>g</small></div></div>
+      </div>
+    </section>
+
+    <section class="card section">
+      <h3>Macro split</h3>
+      <div class="chart-box" style="height:220px">
+        <canvas id="meal-donut" role="img" aria-label="Meal macro breakdown"></canvas>
+        <div class="empty hidden" id="donut-empty" style="position:absolute;inset:0;display:grid;place-items:center">Add food to see your macro split</div>
+      </div>
+      <div id="meal-legend"></div>
+    </section>
+
+    <section class="card section">
+      <h3>% of your daily goal</h3>
+      <p class="muted small" style="margin-top:0" id="goal-note"></p>
+      <div class="dv-bars" id="dv-bars"></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/builder.js') }}"></script>
+{% endblock %}
